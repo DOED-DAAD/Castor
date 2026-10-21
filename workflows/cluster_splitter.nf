@@ -48,8 +48,6 @@ include { loadIridaSampleIds          } from 'plugin/nf-iridanext'
 
 workflow CLUSTER_SPLITTER {
 
-    ID_COLUMN = "sample_name"
-    ID_COLUMN2 = "sample"
     ch_versions = Channel.empty()
 
     // Track processed IDs
@@ -102,7 +100,7 @@ workflow CLUSTER_SPLITTER {
     // Metadata headers:
     metadata_headers = Channel.value(
         tuple(
-            ID_COLUMN, ID_COLUMN2, params.metadata_partition_name,
+            params.id_column, params.id_column2, params.metadata_partition_name, params.mlst_header,
             params.metadata_1_header, params.metadata_2_header,
             params.metadata_3_header, params.metadata_4_header,
             params.metadata_5_header, params.metadata_6_header,
@@ -131,16 +129,33 @@ workflow CLUSTER_SPLITTER {
         )
 
 
-    metadata_partions = input.map{
-        meta, mlst_files -> tuple(meta.id, meta.irida_id, meta.metadata_partition, mlst_files)
-    }.groupTuple(by: 2) // Group values by metadata partition
-    // Now that we have groups call locidex merge for each group
+
+    // TODO: Need to verify stage in mode copy works with this solution
+    metadata_rows = input.groupTuple(by: [0, 2]).map{
+        // We get the file name for the mlst file only. As the WRITE_METADATA process
+        // creates a list of grrovy paths staged in the locidex merge directory
+        // which can be accessed by basename only
+        meta, mlst_file -> tuple(meta.id, meta.irida_id, meta.metadata_partition, mlst_file[0],
+        meta.metadata_1, meta.metadata_2, meta.metadata_3, meta.metadata_4,
+        meta.metadata_5, meta.metadata_6, meta.metadata_7, meta.metadata_8,
+        meta.metadata_9, meta.metadata_10, meta.metadata_11, meta.metadata_12,
+        meta.metadata_13, meta.metadata_14, meta.metadata_15, meta.metadata_16,
+        meta.metadata_17, meta.metadata_18, meta.metadata_19, meta.metadata_20,
+        meta.metadata_21, meta.metadata_22, meta.metadata_23, meta.metadata_24,
+        meta.metadata_25, meta.metadata_26, meta.metadata_27, meta.metadata_28,
+        meta.metadata_29, meta.metadata_30, meta.metadata_31, meta.metadata_32,
+        meta.metadata_33, meta.metadata_34, meta.metadata_35, meta.metadata_36,
+        meta.metadata_37, meta.metadata_38, meta.metadata_39, meta.metadata_40,
+        meta.metadata_41, meta.metadata_42, meta.metadata_43, meta.metadata_44,
+        meta.metadata_45, meta.metadata_46, meta.metadata_47, meta.metadata_48,
+        meta.metadata_49, meta.metadata_50)
+    }.buffer(size: params.batch_size, remainder: true)
 
 
-    merged_outbreaks = LOCIDEX_MERGE(metadata_partions) // TODO: need to add profile_ref flag
-    merged_outbreaks.combined_profiles
+    metadata_partitions = WRITE_METADATA(metadata_headers, metadata_rows).results
+    merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
     out_data = BEAVE_CALC(merged_outbreaks.combined_profiles)
-    out_data.view()
+    out_data.numeric_summary.view()
 
 
     // Metadata rows:

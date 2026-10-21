@@ -5,28 +5,31 @@ Merges multiple genomic profiles provided in the sample sheet into one TSV-forma
 process LOCIDEX_MERGE {
     tag 'Merge Profiles'
     label 'process_single'
-    fair true
 
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/locidex%3A0.4.0--pyhdfd78af_0' :
-        'biocontainers/locidex:0.4.0--pyhdfd78af_0' }"
+    container "${ workflow.containerEngine == 'singularity' ?
+           'https://depot.galaxyproject.org/singularity/locidex%3A0.4.0--pyhdfd78af_0' :
+           'biocontainers/locidex:0.4.0--pyhdfd78af_0' }"
 
-    containerOptions "${task.ext.containerOptions ?: ''}"
+    //containerOptions "${task.ext.containerOptions ?: ''}"
 
     input:
-    tuple val(id), val(irida_id), val(cluster_name), path(mlst_files) // [file(sample1), file(sample2), file(sample3), etc...]
+    tuple path(results), path(profiles) // [file(sample1), file(sample2), file(sample3), etc...]
 
     output:
-    tuple path("profile_${cluster_name}.tsv"), val(cluster_name), emit: combined_profiles
-    //path("MLST_error_report_${cluster_name}.csv"), emit: combined_error_report
+    tuple path("profile.tsv"), path("metadata.tsv"), emit: combined_profiles
+    path("MLST_error_report.csv"), emit: combined_error_report
     path "versions.yml", emit: versions
 
     script:
     combined_dir = "merged"
+    // can even run join ahead of time to put the mlst files in one fofn
     """
-    locidex merge -i ${mlst_files.join(' ')} -o ${combined_dir}
-    #mv ${combined_dir}/MLST_error_report.csv MLST_error_report_${cluster_name}.csv
-    mv ${combined_dir}/profile.tsv profile_${cluster_name}.tsv
+    awk -F ',' 'NR > 1 {print \$4}' ${results} > files_list.txt
+    awk -F ',' -v OFS=',' '{print \$2, \$4}' ${results} > profile_ref.csv
+    awk -F ',' -v OFS='\t' '{print \$1, \$2, \$3}' ${results} > metadata.tsv
+    locidex merge -i ${profiles.join(' ')} -o ${combined_dir} -p profile_ref.csv
+    mv ${combined_dir}/MLST_error_report.csv MLST_error_report.csv
+    mv ${combined_dir}/profile.tsv profile.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

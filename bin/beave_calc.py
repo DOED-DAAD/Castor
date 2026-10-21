@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+#! /usr/bin/env python3
+
 import argparse
 import pathlib as p
 
@@ -11,14 +13,22 @@ from beave import cluster as cl
 from beave import declarations as dl
 
 
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mlst", type=p.Path, help="Mlst file merged from arborator.")
-    parser.add_argument("outbreak", type=str, help="Outbreak file name.")
+    parser.add_argument("metadata", type=p.Path, help="Merged metadata from arborator.")
+    parser.add_argument("--partition", type=str, help="Partition column.")
     parser.add_argument("--output", "-o", type=str, help="Output file.")
     args = parser.parse_args()
 
+    df = pl.read_csv(
+        args.metadata,
+        separator="\t",
+        has_header=True,
+        raise_if_empty=True,
+        infer_schema=False,
+        n_threads=1,
+    )
 
     category = pl.Categories(physical=pl.UInt32, name="loci")
     lazy_alleles = pl.read_csv(
@@ -27,6 +37,7 @@ if __name__ == "__main__":
         infer_schema=False,
         raise_if_empty=True,
         has_header=True,
+        n_threads=1,
     )
     # TODO: Need to verify if checks need to be included here
     # TODO: Filtering may be done earlier in the pipeline need to check
@@ -40,6 +51,7 @@ if __name__ == "__main__":
         pl.all().exclude(profiles.columns[0]).cast(pl.Categorical(category))
     )
 
+    outbreak_codes = df.group_by(args.partition).agg(pl.col("sample_name"))
     cluster_args = dl.ClusterArguments(
         delimiter="\t",
         normalize_distance=False,
@@ -56,15 +68,18 @@ if __name__ == "__main__":
     )
 
     dist_values = []
-    distances, profile_names = cl.compute_dists(profiles, cluster_args=cluster_args)
-    if distances.size == 0:
-        dist_values.append((args.outbreak, np.nan, np.nan, np.nan, np.nan))
-    else:
+    for code in outbreak_codes.iter_rows():
+        print(f"Processing: {code[0]}", flush=True)
+        outbreak = profiles.filter(pl.col("sample_id").is_in(code[1]))
+        distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
+        if distances.size == 0:
+            dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
+            continue
         mean = np.mean(distances)
         median = np.median(distances)
         min = distances.min()
         max = distances.max()
-        dist_values.append((args.outbreak, min, median, mean, max))
+        dist_values.append((code[0], min, median, mean, max))
 
     dist_df = pl.DataFrame(
         [
@@ -79,4 +94,9 @@ if __name__ == "__main__":
         ]
     )
 
-    dist_df.write_csv(args.output, separator="\t")
+    dist_df.write_csv(
+        args.output,
+        separator="\t",
+        date_format="%Y-%m-%d",
+        datetime_format="%Y-%m-%d",
+    )

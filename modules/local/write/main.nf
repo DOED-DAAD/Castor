@@ -4,12 +4,13 @@ process WRITE_METADATA {
 
     input:
     val metadata_headers
-    val metadata_rows
+    val(metadata_rows)
 
     output:
-    path("results.csv"), emit: results
+    tuple path("results.csv"), val(fofn), emit: results
 
     exec:
+    fofn = []
     task.workDir.resolve("results.csv").withWriter { writer ->
         // Header:
         writer.writeLine(metadata_headers.join(","))
@@ -17,6 +18,7 @@ process WRITE_METADATA {
         // Contents:
         metadata_rows.each {
             writer.writeLine(it.join(","))
+            fofn.add(it[3])
         }
     }
 }

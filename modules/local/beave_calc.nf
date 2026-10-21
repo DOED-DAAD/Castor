@@ -5,14 +5,15 @@ process BEAVE_CALC {
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')
 
     input:
-    tuple path(calc_profiles), val(cluster_name)
+    tuple path(calc_profiles), path(metadata)
 
     output:
-    tuple path("${cluster_name}.summary.tsv"), val(cluster_name), emit: numeric_summary
+    path("cluster.summary.tsv"), emit: numeric_summary
 
+    // Need to get outbreak code column into the beave data
     script:
     """
-    beave_calc.py $calc_profiles $cluster_name -o ${cluster_name}.summary.tsv
+    beave_calc.py $calc_profiles $metadata --partition ${params.metadata_partition_name} -o cluster.summary.tsv
     """
 
 }
