@@ -38,7 +38,7 @@ if __name__ == "__main__":
     for value in data["columns"]:
         key = value["name"]
         if trans := value.get("transformation"):
-            initial_transformations.append(f"pl.col({key}).str.strptime({value})")
+            initial_transformations.append(f"pl.col({key}).str.strptime({trans})")
         match value:
             case {"cast": cast}:
                 summary_fields.append(f"pl.lit(None).cast({cast}).alias(\"{key}\")")
@@ -57,4 +57,7 @@ if __name__ == "__main__":
             case {"operators": ["unique"]}:
                 summary_fields.append(f"pl.col(\"{key}\").unique().str.join(\",\").alias(\"{key}_values\")")
 
+    print()
+    print(",\n".join(initial_transformations))
+    print()
     print(",\n".join(summary_fields))
