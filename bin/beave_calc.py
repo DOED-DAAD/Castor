@@ -27,7 +27,6 @@ if __name__ == "__main__":
         has_header=True,
         raise_if_empty=True,
         infer_schema=False,
-        n_threads=1,
     )
 
     category = pl.Categories(physical=pl.UInt32, name="loci")
@@ -37,7 +36,6 @@ if __name__ == "__main__":
         infer_schema=False,
         raise_if_empty=True,
         has_header=True,
-        n_threads=1,
     )
     # TODO: Need to verify if checks need to be included here
     # TODO: Filtering may be done earlier in the pipeline need to check

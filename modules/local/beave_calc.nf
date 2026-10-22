@@ -1,4 +1,5 @@
 
+// TODO need to set environment variable for polars threads
 
 process BEAVE_CALC {
     label 'process_medium'
