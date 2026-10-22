@@ -1,0 +1,49 @@
+
+group_by_field = "outbreak"
+
+[[columns]]
+name = "organism"
+operators = ["unique"]
+
+[[columns]]
+name = "subtype"
+operators = ["unique"]
+
+[[columns]]
+name = "country"
+operators = ["count_unique"]
+
+[[columns]]
+name = "serovar"
+operators = ["count_unique"]
+
+[[columns]]
+name = "age"
+operators = ["unique"]
+
+[[columns]]
+name = "date"
+operators = ["min", "max"]
+
+[[columns]]
+name = "source"
+operators = ["unique"]
+
+[[columns]]
+name = "special"
+operators = ["unique"]
+
+# These columns are joined in later, they are specified so they appear in the usual place
+# If you delete their declaration they will just appear at the end of the dataframe
+[[columns]]
+name = "min_dist"
+cast = "pl.UInt64"
+[[columns]]
+name = "median_dist"
+cast = "pl.UInt64"
+[[columns]]
+name = "mean_dist"
+cast = "pl.Float64"
+[[columns]]
+name = "max_dist"
+cast = "pl.UInt64"
