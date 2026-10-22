@@ -23,6 +23,7 @@ include { ARBOR_VIEW      } from '../modules/local/arborview/main'
 include { ZIP_OUTPUT      } from '../modules/local/zippy/main'
 include { CODE_GEN } from '../modules/local/code_gen.nf'
 include { BEAVE_CALC } from '../modules/local/beave_calc.nf'
+include { MERGE_SUMMARIES } from '../modules/local/merge_summaries.nf'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -43,7 +44,7 @@ include { loadIridaSampleIds          } from 'plugin/nf-iridanext'
 */
 
 
-workflow CLUSTER_SPLITTER {
+workflow CASTOR {
 
     ch_versions = Channel.empty()
 
@@ -154,7 +155,9 @@ workflow CLUSTER_SPLITTER {
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
     generated_code = CODE_GEN(merged_outbreaks.combined_profiles, file(params.cluster_summary_config))
     out_data = BEAVE_CALC(generated_code.generated_code)
-    out_data.numeric_summary.view()
+    data_to_merge = out_data.numeric_summary.collect()
+    MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config))
+
 
 
     //    ZIP_OUTPUT(ARBOR_VIEW.out.html.collect(),

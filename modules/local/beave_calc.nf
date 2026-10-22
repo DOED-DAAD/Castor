@@ -9,13 +9,13 @@ process BEAVE_CALC {
     tuple path(calc_profiles), path(metadata), path(generated_code)
 
     output:
-    path("cluster.summary.tsv"), emit: numeric_summary
+    path("cluster.${task.index}.summary.tsv"), emit: numeric_summary
 
     // Need to get outbreak code column into the beave data
     script:
     // Partition column not specified as it lives in the TOML file
     """
-    python3 $generated_code $metadata $calc_profiles -o cluster.summary.tsv
+    python3 $generated_code $metadata $calc_profiles -o cluster.${task.index}.summary.tsv
     """
 
 }

@@ -1,5 +1,5 @@
 
-
+// TODO add more error checking to beave arguments
 process CODE_GEN {
     label 'process_small'
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')

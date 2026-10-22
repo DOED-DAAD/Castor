@@ -30,13 +30,13 @@ if (params.validate_params) {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-include { CLUSTER_SPLITTER } from './workflows/cluster_splitter'
+include { CASTOR } from './workflows/cluster_splitter'
 
 //
 // WORKFLOW: Run main phac-nml/arboratornf analysis pipeline
 //
 workflow PHACNML_CLUSTER_SPLITTER {
-    CLUSTER_SPLITTER ()
+    CASTOR ()
 }
 
 /*
