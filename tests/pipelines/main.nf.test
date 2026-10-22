@@ -21,6 +21,7 @@ nextflow_pipeline {
                 metadata_7_header = "source"
                 metadata_8_header = "special"
 
+                cluster_summary_config = "$baseDir/tests/data/configs/pipeline_small.toml"
                 ar_tree_distances = "cophenetic"
             }
         }

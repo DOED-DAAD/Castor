@@ -6,15 +6,16 @@ process BEAVE_CALC {
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')
 
     input:
-    tuple path(calc_profiles), path(metadata)
+    tuple path(calc_profiles), path(metadata), path(generated_code)
 
     output:
     path("cluster.summary.tsv"), emit: numeric_summary
 
     // Need to get outbreak code column into the beave data
     script:
+    // Partition column not specified as it lives in the TOML file
     """
-    beave_calc.py $calc_profiles $metadata --partition ${params.metadata_partition_name} -o cluster.summary.tsv
+    python3 $generated_code $metadata $calc_profiles -o cluster.summary.tsv
     """
 
 }

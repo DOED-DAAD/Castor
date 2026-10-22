@@ -21,6 +21,7 @@ include { LOCIDEX_MERGE   } from '../modules/local/locidex/merge/main'
 include { COPY_FILE       } from '../modules/local/copyFile/main'
 include { ARBOR_VIEW      } from '../modules/local/arborview/main'
 include { ZIP_OUTPUT      } from '../modules/local/zippy/main'
+include { CODE_GEN } from '../modules/local/code_gen.nf'
 include { BEAVE_CALC } from '../modules/local/beave_calc.nf'
 
 /*
@@ -151,7 +152,8 @@ workflow CLUSTER_SPLITTER {
 
     metadata_partitions = WRITE_METADATA(metadata_headers, metadata_rows).results
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
-    out_data = BEAVE_CALC(merged_outbreaks.combined_profiles)
+    generated_code = CODE_GEN(merged_outbreaks.combined_profiles, file(params.cluster_summary_config))
+    out_data = BEAVE_CALC(generated_code.generated_code)
     out_data.numeric_summary.view()
 
 

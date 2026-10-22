@@ -26,10 +26,10 @@ process LOCIDEX_MERGE {
     """
     awk -F ',' 'NR > 1 {print \$4}' ${results} > files_list.txt
     awk -F ',' -v OFS=',' '{print \$2, \$4}' ${results} > profile_ref.csv
-    awk -F ',' -v OFS='\t' '{print \$1, \$2, \$3}' ${results} > metadata.tsv
+    awk -F ',' -v OFS='\t' '{\$4=""; print}' ${results} > metadata.tsv
     locidex merge -i ${profiles.join(' ')} -o ${combined_dir} -p profile_ref.csv
     mv ${combined_dir}/MLST_error_report.csv MLST_error_report.csv
-    mv ${combined_dir}/profile.tsv profile.tsv
+    sed '1s/sample_id/${params.id_column}/' ${combined_dir}/profile.tsv > profile.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":
