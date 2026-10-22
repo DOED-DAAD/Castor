@@ -5,11 +5,12 @@ Code generate of polars queries for generating final summary data.
 """
 
 import argparse
+from dataclasses import dataclass
 from enum import StrEnum
 import tomllib
 from pathlib import Path
 
-
+from beave import declarations as dl
 import polars as pl
 
 class ColumnKeys(StrEnum):
@@ -24,6 +25,73 @@ class Operations(StrEnum):
     UNIQUE = "unique"
     COUNT_UNIQUE = "count_unique"
     COUNT = "count"
+
+class BranchType(StrEnum):
+    PATRISTIC = "patristic"
+    COPHENETIC = "cophenetic"
+
+class LinkageMetric(StrEnum):
+    """Linkage options that can be passed to scipy."""
+
+    SINGLE = "single"
+    AVERAGE = "average"
+    COMPLETE = "complete"
+
+def beave_builder(beave_config: dict | None) -> dict:
+    #TODO need to add error correction
+    defaults = {
+        "delimiter": "\"\t\"",
+        "output_directory": "p.Path(\"blah\")",  # will not be made
+        "input_file": "args.mlst",
+    }
+    changeable_args = {
+        "normalize_distance": False,
+        "count_missing": False,
+        "columns_path": None,
+        "filter_threshold":0.95,
+        "cores":4,
+        "thresholds":[1.0],
+        "branch_type": "dl.BranchType.PATRISTIC",
+        "linkage_method": "dl.LinkageMetric.SINGLE",
+        "matrix": False,
+    }
+    if not beave_config:
+        defaults.update(changeable_args)
+        return defaults
+    for key, value in beave_config.items():
+        match key:
+            case "branch_lengths":
+                match value:
+                    case BranchType.PATRISTIC:
+                        changeable_args[key] = "dl.BranchType.PATRISTIC"
+                    case BranchType.COPHENETIC:
+                            changeable_args[key] = "dl.BranchType.COPHENETIC"
+                    case _:
+                        raise ValueError(f"Unrecognized branch type: {value}")
+            case "linkage_method":
+                match value:
+                    case LinkageMetric.SINGLE:
+                        changeable_args[key] = "dl.LinkageMetric.SINGLE"
+                    case LinkageMetric.AVERAGE:
+                            changeable_args[key] = "dl.LinkageMetric.AVERAGE"
+                    case LinkageMetric.COMPLETE:
+                            changeable_args[key] = "dl.LinkageMetric.COMPLETE"
+                    case _:
+                        raise ValueError(f"Unrecognized linkage metric: {value}")
+            case "columns_path": # TODO need to support this argument
+                changeable_args[key] = f"p.Path(\"{value}\")"
+            case _:
+                changeable_args[key] = value
+
+    defaults.update(changeable_args)
+    return defaults
+
+def generate_beave_args(beave_data: dict | None, indent_str: str) -> str:
+    beave_args = beave_builder(beave_data)
+    beave_parameters = []
+    for k, v in beave_args.items():
+        beave_parameters.append(f"{k} = {v}")
+    return ",\n".join(beave_parameters)
 
 def generate_alias(name: str, suffix: str = "", prefix: str = "") -> str:
     return f"\"{prefix}{name}{suffix}\""
@@ -61,14 +129,13 @@ def generate_summary_field(value: dict, key: str, metadata: pl.DataFrame, indent
             out_str = f"{indent}pl.col(\"{key}\").count().alias({new_name})"
     return out_str
 
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser("Generate polars metadata queries.")
     parser.add_argument("config", type=Path, help="TOML configuration to use as template.")
     parser.add_argument("metadata", type=Path, help="Metdata values, used for generating dynamic column names.")
     parser.add_argument("output", type=Path, help="The output path to write the script too.")
     parser.add_argument("id_field", type=str, help="Id field used to aggregate each outbreak code on.")
-
-
 
     args = parser.parse_args()
 
@@ -88,6 +155,8 @@ if __name__ == "__main__":
     summary_fields = []
     indent_level = 2
     indent = "\t" * indent_level
+
+    beave_args = generate_beave_args(data.get("beave"), indent)
 
     for value in data["columns"]:
         key = value["name"]
@@ -138,7 +207,6 @@ if __name__ == "__main__":
         has_header=True,
         raise_if_empty=True,
         infer_schema=False,
-        n_threads=1,
     )
 
     category = pl.Categories(physical=pl.UInt32, name="loci")
@@ -164,18 +232,7 @@ if __name__ == "__main__":
 
     outbreak_codes = df.group_by("{data["group_by_field"]}").agg(pl.col("{args.id_field}"))
     cluster_args = dl.ClusterArguments(
-        delimiter="\t",
-        normalize_distance=False,
-        count_missing=False,
-        columns_path=None,
-        filter_threshold=0.95,  # TODO: find out
-        cores=4,
-        output_directory=p.Path("blah"),  # will not be made
-        input_file=args.mlst,
-        thresholds=[1.0],
-        branch_type=dl.BranchType.PATRISTIC,
-        linkage_method=dl.LinkageMetric.SINGLE,
-        matrix=False,
+{beave_args}
     )
 
     dist_values = []

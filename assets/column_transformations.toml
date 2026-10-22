@@ -2,6 +2,15 @@
 
 group_by_field = "national_outbreak_code"
 
+[beave]
+branch_lengths = "patristic"
+linkage_method = "single"
+cores = 4
+thresholds = [1.0]
+matrix = false
+normalize_distances = false
+filter_threshold = 0.95
+
 # Array of tables as order will be preserved for each entry.
 [[columns]]
 name = "national_outbreak_status"
