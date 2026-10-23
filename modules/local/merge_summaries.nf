@@ -16,6 +16,7 @@ process MERGE_SUMMARIES {
     script:
     // Partition column not specified as it lives in the TOML file
     // TODO need to make dynamically joined columns have a better order
+    // TODO add npz output of array
     """
     merge_files.py ${cluster_summaries.join(' ')} --toml $toml
     """
