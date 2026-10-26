@@ -146,6 +146,7 @@ if __name__ == "__main__":
            has_header=True,
            raise_if_empty=True,
            infer_schema=False,
+           truncate_ragged_lines=True
        )
 
     data = None
