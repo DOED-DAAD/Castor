@@ -209,6 +209,7 @@ if __name__ == "__main__":
         has_header=True,
         raise_if_empty=True,
         infer_schema=False,
+        truncate_ragged_lines=True
     )
 
     category = pl.Categories(physical=pl.UInt32, name="loci")
@@ -218,6 +219,7 @@ if __name__ == "__main__":
         infer_schema=False,
         raise_if_empty=True,
         has_header=True,
+        truncate_ragged_lines=True
     )
 
     # TODO: Need to verify if checks need to be included here
