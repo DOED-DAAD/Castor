@@ -3,7 +3,7 @@
 group_by_field = "national_outbreak_code"
 
 [beave]
-branch_lengths = "patristic"
+branch_type = "patristic"
 linkage_method = "single"
 cores = 4
 thresholds = [1.0]
