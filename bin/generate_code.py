@@ -61,7 +61,7 @@ def beave_builder(beave_config: dict | None) -> dict:
         return defaults
     for key, value in beave_config.items():
         match key:
-            case "branch_lengths":
+            case "branch_type":
                 match value:
                     case BranchType.PATRISTIC:
                         changeable_args[key] = "dl.BranchType.PATRISTIC"
