@@ -43,6 +43,7 @@ def beave_builder(beave_config: dict | None) -> dict:
         "delimiter": "\"\t\"",
         "output_directory": "p.Path(\"blah\")",  # will not be made
         "input_file": "args.mlst",
+        "matrix_only": False,
     }
     changeable_args = {
         "normalize_distance": False,
