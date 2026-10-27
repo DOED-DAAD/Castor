@@ -245,7 +245,7 @@ if __name__ == "__main__":
         outbreak = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
         try:
             distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
-        except beave.transform_data.AllColumnsFilteredError:
+        except td.AllColumnsFilteredError:
             print(f"All rows filtered for: {{code[0]}}", flush=True)
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
         else:
