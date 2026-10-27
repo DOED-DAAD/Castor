@@ -243,15 +243,20 @@ if __name__ == "__main__":
     for code in outbreak_codes.iter_rows():
         print(f"Processing: {{code[0]}}", flush=True)
         outbreak = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
-        distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
-        if distances.size == 0:
+        try:
+            distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
+        except beave.transform_data.AllColumnsFilteredError:
+            print(f"All rows filtered for: {{code[0]}}", flush=True)
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
-            continue
-        mean = np.mean(distances)
-        median = np.median(distances)
-        min = distances.min()
-        max = distances.max()
-        dist_values.append((code[0], min, median, mean, max))
+        else:
+            if distances.size == 0:
+                dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
+                continue
+            mean = np.mean(distances)
+            median = np.median(distances)
+            min = distances.min()
+            max = distances.max()
+            dist_values.append((code[0], min, median, mean, max))
 
     dist_df = pl.DataFrame(
         [
