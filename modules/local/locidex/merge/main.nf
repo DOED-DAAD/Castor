@@ -29,7 +29,7 @@ process LOCIDEX_MERGE {
     awk -F ',' -v OFS='\t' '{\$4=""; print}' ${results} > metadata.${task.index}.tsv
     locidex merge -o ${combined_dir} -p profile_ref.csv -i ${profiles.join(' ')}
     mv ${combined_dir}/MLST_error_report.csv MLST_error_report.csv
-    sed '1s/sample_id/${params.id_column}/' ${combined_dir}/profile.tsv > profile.${task.index}.tsv
+    sed '1s/sample_id/${params.id_column2}/' ${combined_dir}/profile.tsv > profile.${task.index}.tsv
 
     cat <<-END_VERSIONS > versions.yml
     "${task.process}":

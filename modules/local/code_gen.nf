@@ -15,7 +15,7 @@ process CODE_GEN {
     script:
     output_file = "generated_code.py"
     """
-    generate_code.py $input_config $metadata $output_file $params.id_column
+    generate_code.py $input_config $metadata $output_file $params.id_column2
     """
 
 }
