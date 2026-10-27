@@ -25,7 +25,7 @@ process WRITE_METADATA {
                 }else{
                     def index_val_out = it[index]
                     if(index_val_out.contains(separator)){
-                        arr_out = "\"${it[index]}\""
+                        arr_out << "\"${it[index]}\""
                     }else{
                         arr_out << it[index]
                     }
