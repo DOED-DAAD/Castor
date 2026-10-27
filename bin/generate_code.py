@@ -1,5 +1,5 @@
 #! /usr/bin/env python3
-
+# TODO: Need to handle in script all profiles filtered case
 """
 Code generate of polars queries for generating final summary data.
 """
@@ -205,7 +205,7 @@ if __name__ == "__main__":
 
     df = pl.read_csv(
         args.metadata,
-        separator=\"\t\",
+        separator=\"\\t\",
         has_header=True,
         raise_if_empty=True,
         infer_schema=False,
@@ -215,7 +215,7 @@ if __name__ == "__main__":
     category = pl.Categories(physical=pl.UInt32, name="loci")
     lazy_alleles = pl.read_csv(
         args.mlst,
-        separator=\"\t\",
+        separator=\"\\t\",
         infer_schema=False,
         raise_if_empty=True,
         has_header=True,
