@@ -17,7 +17,15 @@ process WRITE_METADATA {
 
         // Contents:
         metadata_rows.each {
-            writer.writeLine(it.join(","))
+            def arr_out = []
+            for(index in 0..<metadata_headers.size()){
+                if(index > it.size()){
+                    break
+                }
+               arr_out << it[index]
+            }
+            //writer.writeLine(it.join(","))
+            writer.writeLine(arr_out.join(","))
             fofn.add(it[3])
         }
     }
