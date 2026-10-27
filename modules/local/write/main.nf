@@ -11,6 +11,7 @@ process WRITE_METADATA {
 
     exec:
     fofn = []
+    def separator = ','
     task.workDir.resolve("results.csv").withWriter { writer ->
         // Header:
         writer.writeLine(metadata_headers.join(","))
@@ -22,11 +23,15 @@ process WRITE_METADATA {
                 if(index > it.size()){
                     arr_out[index] = ""
                 }else{
-                    arr_out << it[index]
+                    def index_val_out = it[index]
+                    if(index_val_out.contains(separator)){
+                        arr_out = "\"${it[index]}\""
+                    }else{
+                        arr_out << it[index]
+                    }
                 }
             }
-            //writer.writeLine(it.join(","))
-            writer.writeLine(arr_out.join(","))
+            writer.writeLine(arr_out.join(separator))
             fofn.add(it[3])
         }
     }
