@@ -278,4 +278,4 @@ if __name__ == "__main__":
 """
 
     with args.output.open("w") as output:
-        print(generated_code, file=output)
+        output.write(generated_code)
