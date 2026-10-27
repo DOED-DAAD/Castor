@@ -142,7 +142,7 @@ if __name__ == "__main__":
 
     df = pl.read_csv(
            args.metadata,
-           separator="\t",
+           separator=",",
            has_header=True,
            raise_if_empty=True,
            infer_schema=False,
@@ -204,7 +204,8 @@ if __name__ == "__main__":
 
     df = pl.read_csv(
         args.metadata,
-        separator=\"\\t\",
+        #separator=\"\\t\",
+        separator=\",\",
         has_header=True,
         raise_if_empty=True,
         infer_schema=False,
