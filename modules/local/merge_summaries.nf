@@ -10,7 +10,7 @@ process MERGE_SUMMARIES {
 
     output:
     path("merged_summary.tsv"), emit: merged_summary
-    //path("merged_summary.xlsx"), emit: merged_summary_xlsx
+    path("merged_summary.xlsx"), emit: merged_summary_xlsx
 
     // Need to get outbreak code column into the beave data
     script:

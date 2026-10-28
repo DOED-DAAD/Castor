@@ -9,7 +9,7 @@ cores = 4
 thresholds = [1.0]
 matrix = false
 normalize_distance = false
-filter_threshold = 0.95
+filter_threshold = 1.0
 
 # Array of tables as order will be preserved for each entry.
 [[columns]]
