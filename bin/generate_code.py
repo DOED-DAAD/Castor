@@ -240,11 +240,14 @@ if __name__ == "__main__":
     for code in outbreak_codes.iter_rows():
         print(f"Processing: {{code[0]}}", flush=True)
         outbreak = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
+        it outbreak.height <= 1:
+            dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
         try:
             distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
         except td.AllColumnsFilteredError:
             print(f"All rows filtered for: {{code[0]}}", flush=True)
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
+            continue
         else:
             if distances.size == 0:
                 dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
