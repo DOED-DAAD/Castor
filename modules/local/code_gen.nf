@@ -15,6 +15,7 @@ process CODE_GEN {
     script:
     output_file = "generated_code.py"
     """
+    export POLARS_MAX_THREADS=${task.cpus}
     generate_code.py $input_config $output_file $params.id_column2 ${metadata.join(" ")}
     """
 

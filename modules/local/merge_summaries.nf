@@ -14,9 +14,9 @@ process MERGE_SUMMARIES {
 
     // Need to get outbreak code column into the beave data
     script:
-    // Partition column not specified as it lives in the TOML file
     // TODO add npz output of array
     """
+    export POLARS_MAX_THREADS=${task.cpus}
     merge_files.py ${cluster_summaries.join(' ')} --toml $toml
     """
 

@@ -16,6 +16,7 @@ process BEAVE_CALC {
     script:
     // Partition column not specified as it lives in the TOML file
     """
+    export POLARS_MAX_THREADS=${task.cpus}
     python3 $generated_code $metadata $calc_profiles -o cluster.${task.index}.summary.tsv
     """
 
