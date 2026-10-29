@@ -152,9 +152,11 @@ workflow CASTOR {
 
 
     metadata_partitions = WRITE_METADATA(metadata_headers, metadata_rows).results
+    // Staging all metadata here in advance to allow the code generator to see all
+    // columns at once. This also means that codegeneration will only run once.
+    generated_code = CODE_GEN(metadata_partitions.map{ it -> it[0]}.collect(), file(params.cluster_summary_config))
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
-    generated_code = CODE_GEN(merged_outbreaks.combined_profiles, file(params.cluster_summary_config))
-    out_data = BEAVE_CALC(generated_code.generated_code)
+    out_data = BEAVE_CALC(merged_outbreaks.combined_profiles, generated_code.generated_code)
     data_to_merge = out_data.numeric_summary.collect()
     MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config))
 

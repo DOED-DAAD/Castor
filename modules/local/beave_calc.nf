@@ -6,7 +6,8 @@ process BEAVE_CALC {
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')
 
     input:
-    tuple path(calc_profiles), path(metadata), path(generated_code)
+    tuple path(calc_profiles), path(metadata)
+    path(generated_code)
 
     output:
     path("cluster.${task.index}.summary.tsv"), emit: numeric_summary

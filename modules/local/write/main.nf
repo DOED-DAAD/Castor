@@ -7,12 +7,12 @@ process WRITE_METADATA {
     val(metadata_rows)
 
     output:
-    tuple path("results.csv"), val(fofn), emit: results
+    tuple path("results.${task.index}.csv"), val(fofn), emit: results
 
     exec:
     fofn = []
     def separator = ','
-    task.workDir.resolve("results.csv").withWriter { writer ->
+    task.workDir.resolve("results.${task.index}.csv").withWriter { writer ->
         // Header:
         writer.writeLine(metadata_headers.join(","))
 

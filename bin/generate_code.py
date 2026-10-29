@@ -134,19 +134,19 @@ def generate_summary_field(value: dict, key: str, metadata: pl.DataFrame, indent
 if __name__ == "__main__":
     parser = argparse.ArgumentParser("Generate polars metadata queries.")
     parser.add_argument("config", type=Path, help="TOML configuration to use as template.")
-    parser.add_argument("metadata", type=Path, help="Metdata values, used for generating dynamic column names.")
     parser.add_argument("output", type=Path, help="The output path to write the script too.")
     parser.add_argument("id_field", type=str, help="Id field used to aggregate each outbreak code on.")
+    parser.add_argument("metadata", type=Path, nargs="+", help="Metdata values, used for generating dynamic column names.")
 
     args = parser.parse_args()
 
-    df = pl.read_csv(
+    df = pl.scan_csv(
            args.metadata,
-           separator="\t",
+           separator=",",
            has_header=True,
            raise_if_empty=True,
            infer_schema=False,
-       )
+       ).collect()
 
     data = None
     with open(args.config, "rb") as t:
