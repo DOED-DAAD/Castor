@@ -57,7 +57,7 @@ workflow CASTOR {
     .map { meta, mlst_file ->
             if (params.ignore_empty_metadata_partition)
                 if (meta.metadata_partition == "" || meta.metadata_partition == null || meta.metadata_partition == "null") return // Skip samples with empty partition metadata
-            uniqueMLST = true
+            def uniqueMLST = true
             if (!meta.id) {
                 meta.id = meta.irida_id
             } else {
