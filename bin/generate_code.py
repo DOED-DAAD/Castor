@@ -273,6 +273,7 @@ if __name__ == "__main__":
 
     output = get_metadata_summary(df, dist_df)
     output = output.update(dist_df, on="{data["group_by_field"]}")
+    output = output.fill_nan(None)
     output.write_csv(
         args.output,
         separator=\"\\t\",

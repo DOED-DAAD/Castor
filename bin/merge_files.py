@@ -20,6 +20,6 @@ if __name__ == "__main__":
     parser.add_argument("--toml", type=p.Path, help="TOML configuration file used in summary generation.")
     args = parser.parse_args()
 
-    df = pl.scan_csv(args.files, separator="\t", has_header=True, infer_schema=False).collect().fill_nan(None)
+    df = pl.scan_csv(args.files, separator="\t", has_header=True, infer_schema=False).collect()
     df.write_csv("merged_summary.tsv", separator="\t")
     df.write_excel(workbook="merged_summary.xlsx", worksheet="Sheet1")
