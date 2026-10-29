@@ -242,6 +242,7 @@ if __name__ == "__main__":
         outbreak = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
         if outbreak.height <= 1:
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
+            continue
         try:
             distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
         except td.AllColumnsFilteredError:
