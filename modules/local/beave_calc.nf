@@ -15,7 +15,9 @@ process BEAVE_CALC {
     // Need to get outbreak code column into the beave data
     script:
     // Partition column not specified as it lives in the TOML file
+    // TODO add cores argument to script
     """
+    export PYTHONFAULTHANDLER=1
     export POLARS_MAX_THREADS=${task.cpus}
     python3 $generated_code $metadata $calc_profiles -o cluster.${task.index}.summary.tsv
     """
