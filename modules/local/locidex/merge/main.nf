@@ -4,7 +4,7 @@ Merges multiple genomic profiles provided in the sample sheet into one TSV-forma
 
 process LOCIDEX_MERGE {
     tag 'Merge Profiles'
-    label 'process_single'
+    label 'process_medium'
 
     container "${ workflow.containerEngine == 'singularity' ?
            'https://depot.galaxyproject.org/singularity/locidex%3A0.4.0--pyhdfd78af_0' :
