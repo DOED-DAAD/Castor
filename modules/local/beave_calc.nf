@@ -2,7 +2,7 @@
 // TODO need to set environment variable for polars threads
 
 process BEAVE_CALC {
-    label 'process_medium'
+    label 'process_high'
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')
 
     input:
