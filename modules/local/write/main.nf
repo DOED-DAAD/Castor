@@ -4,7 +4,9 @@ process WRITE_METADATA {
 
     input:
     val metadata_headers
-    val(metadata_rows)
+    //tuple val(partition), val(meta)
+    //tuple val(partition), val(data)
+    val metadata_rows
 
     output:
     tuple path("results.${task.index}.csv"), val(fofn), emit: results
@@ -16,23 +18,25 @@ process WRITE_METADATA {
         // Header:
         writer.writeLine(metadata_headers.join(","))
 
-        // Contents:
-        metadata_rows.each {
-            def arr_out = []
-            for(index in 0..<metadata_headers.size()){
-                if(index > it.size()){
-                    arr_out[index] = ""
-                }else{
-                    def index_val_out = it[index]
-                    if(index_val_out.contains(separator)){
-                        arr_out << "\"${it[index]}\""
-                    }else{
-                        arr_out << it[index]
+        metadata_rows.each{ k, partition ->
+                partition.each{
+                    def arr_out = []
+                    for(index in 0..<metadata_headers.size()){
+                        if(index > it.size()){
+                            arr_out[index] = ""
+                        }else{
+                            def index_val_out = it[index]
+                            if(index_val_out.contains(separator)){
+                                arr_out << "\"${it[index]}\""
+                            }else{
+                                arr_out << it[index]
+                            }
+                        }
                     }
+                    writer.writeLine(arr_out.join(separator))
+                    fofn.add(it[3])
                 }
-            }
-            writer.writeLine(arr_out.join(separator))
-            fofn.add(it[3])
+
         }
     }
 }

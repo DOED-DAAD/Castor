@@ -9,7 +9,7 @@ nextflow_pipeline {
             params {
                 input = "$baseDir/tests/data/samplesheets/samplesheet.csv"
                 outdir = "results"
-                batch_size = 2
+                batch_size = 3
 
                 metadata_partition_name = "outbreak"
                 metadata_1_header = "organism"

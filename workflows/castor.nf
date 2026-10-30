@@ -129,32 +129,30 @@ workflow CASTOR {
 
 
 
-    // TODO: Need to verify stage in mode copy works with this solution
-    metadata_rows = input.groupTuple(by: [0, 2]).map{
-        // We get the file name for the mlst file only. As the WRITE_METADATA process
-        // creates a list of grrovy paths staged in the locidex merge directory
-        // which can be accessed by basename only
-        meta, mlst_file -> tuple(meta.id, meta.irida_id, meta.metadata_partition, mlst_file[0],
-        meta.metadata_1, meta.metadata_2, meta.metadata_3, meta.metadata_4,
-        meta.metadata_5, meta.metadata_6, meta.metadata_7, meta.metadata_8,
-        meta.metadata_9, meta.metadata_10, meta.metadata_11, meta.metadata_12,
-        meta.metadata_13, meta.metadata_14, meta.metadata_15, meta.metadata_16,
-        meta.metadata_17, meta.metadata_18, meta.metadata_19, meta.metadata_20,
-        meta.metadata_21, meta.metadata_22, meta.metadata_23, meta.metadata_24,
-        meta.metadata_25, meta.metadata_26, meta.metadata_27, meta.metadata_28,
-        meta.metadata_29, meta.metadata_30, meta.metadata_31, meta.metadata_32,
-        meta.metadata_33, meta.metadata_34, meta.metadata_35, meta.metadata_36,
-        meta.metadata_37, meta.metadata_38, meta.metadata_39, meta.metadata_40,
-        meta.metadata_41, meta.metadata_42, meta.metadata_43, meta.metadata_44,
-        meta.metadata_45, meta.metadata_46, meta.metadata_47, meta.metadata_48,
-        meta.metadata_49, meta.metadata_50)
-    }.buffer(size: params.batch_size, remainder: true)
-
+    metadata_rows = input.map{
+        meta, mlst_file ->
+            tuple(meta.metadata_partition, [meta.id, meta.irida_id, meta.metadata_partition, mlst_file,
+                meta.metadata_1, meta.metadata_2, meta.metadata_3, meta.metadata_4,
+                meta.metadata_5, meta.metadata_6, meta.metadata_7, meta.metadata_8,
+                meta.metadata_9, meta.metadata_10, meta.metadata_11, meta.metadata_12,
+                meta.metadata_13, meta.metadata_14, meta.metadata_15, meta.metadata_16,
+                meta.metadata_17, meta.metadata_18, meta.metadata_19, meta.metadata_20,
+                meta.metadata_21, meta.metadata_22, meta.metadata_23, meta.metadata_24,
+                meta.metadata_25, meta.metadata_26, meta.metadata_27, meta.metadata_28,
+                meta.metadata_29, meta.metadata_30, meta.metadata_31, meta.metadata_32,
+                meta.metadata_33, meta.metadata_34, meta.metadata_35, meta.metadata_36,
+                meta.metadata_37, meta.metadata_38, meta.metadata_39, meta.metadata_40,
+                meta.metadata_41, meta.metadata_42, meta.metadata_43, meta.metadata_44,
+                meta.metadata_45, meta.metadata_46, meta.metadata_47, meta.metadata_48,
+                meta.metadata_49, meta.metadata_50])
+    }
+    .groupTuple()
+    .buffer(size: params.batch_size, remainder: true)
 
     metadata_partitions = WRITE_METADATA(metadata_headers, metadata_rows).results
     // Staging all metadata here in advance to allow the code generator to see all
     // columns at once. This also means that codegeneration will only run once.
-    generated_code = CODE_GEN(metadata_partitions.map{ it -> it[0]}.collect(), file(params.cluster_summary_config)).generated_code.first()
+    generated_code = CODE_GEN(metadata_partitions.map{ it -> it[0]}.collect(), file(params.cluster_summary_config)).generated_code
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
     out_data = BEAVE_CALC(merged_outbreaks.combined_profiles, generated_code)
     data_to_merge = out_data.numeric_summary.collect()

@@ -17,7 +17,7 @@ process LOCIDEX_MERGE {
 
     output:
     tuple path("profile.${task.index}.tsv"), path("metadata.${task.index}.tsv"), emit: combined_profiles
-    path("MLST_error_report.csv"), emit: combined_error_report
+    path("MLST_error_report.${task.index}.csv"), emit: combined_error_report
     path "versions.yml", emit: versions
 
     script:
@@ -28,7 +28,7 @@ process LOCIDEX_MERGE {
     awk -F ',' -v OFS=',' '{print \$2, \$4}' ${results} > profile_ref.csv
     awk -F ',' -v OFS='\\t' '{line="";for(i=1;i<=NF;i++){if(i!=4){line = (line == "" ? \$i : line OFS \$i)}} print line}' ${results} > metadata.${task.index}.tsv
     locidex merge -o ${combined_dir} -p profile_ref.csv -i ${profiles.join(' ')}
-    mv ${combined_dir}/MLST_error_report.csv MLST_error_report.csv
+    mv ${combined_dir}/MLST_error_report.csv MLST_error_report.${task.index}.csv
     sed '1s/sample_id/${params.id_column2}/' ${combined_dir}/profile.tsv > profile.${task.index}.tsv
 
     cat <<-END_VERSIONS > versions.yml
