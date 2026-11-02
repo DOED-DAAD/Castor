@@ -116,11 +116,13 @@ def generate_summary_field(value: dict, key: str, metadata: pl.DataFrame, indent
                 f"{indent}pl.col(\"{key}\").max().alias({generate_alias(key, "_max_value")})")
         case {ColumnKeys.OPERATORS: [Operations.COUNT_UNIQUE], ColumnKeys.CATEGORIES: categories}:
             out_fields = create_count_unique_fields(categories, indent)
+            out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")}),\n"
             out_str = ",\n".join(out_fields)
         case {ColumnKeys.OPERATORS: [Operations.COUNT_UNIQUE]}:
             unique_vals = df.select(pl.col(key).unique().sort()).to_series().to_list()
             out_fields = create_count_unique_fields(unique_vals, indent)
-            out_str = ",\n".join(out_fields)
+            out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")}),\n"
+            out_str += ",\n".join(out_fields)
         case {ColumnKeys.OPERATORS: [Operations.UNIQUE]}:
             out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")})"
         case {ColumnKeys.OPERATORS: [Operations.COUNT]}:
