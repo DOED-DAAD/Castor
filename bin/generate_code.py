@@ -94,8 +94,11 @@ def generate_beave_args(beave_data: dict | None, indent_str: str) -> str:
         beave_parameters.append(f"{k} = {v}")
     return ",\n".join(beave_parameters)
 
-def generate_alias(name: str, suffix: str = "", prefix: str = "") -> str:
-    return f"\"{prefix}{name}{suffix}\""
+def generate_alias(name: str, suffix: str = "", prefix: str = "", alias: None | str = None) -> str:
+    out_str = f"\"{prefix}{name}{suffix}\""
+    if alias:
+        out_str = alias
+    return out_str
 
 def create_count_unique_fields(categories: list[str], indent: str):
     out_fields = []
@@ -126,9 +129,7 @@ def generate_summary_field(value: dict, key: str, metadata: pl.DataFrame, indent
         case {ColumnKeys.OPERATORS: [Operations.UNIQUE]}:
             out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")})"
         case {ColumnKeys.OPERATORS: [Operations.COUNT]}:
-            new_name = generate_alias(key, "", "count_")
-            if tmp_name := value.get(ColumnKeys.RENAME):
-                new_name = f"\"{tmp_name}\""
+            new_name = generate_alias(key, "", "count_", value.get(ColumnKeys.RENAME))
             out_str = f"{indent}pl.col(\"{key}\").count().alias({new_name})"
     return out_str
 
