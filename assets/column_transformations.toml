@@ -60,24 +60,26 @@ transformation = "pl.Datetime, format=\"%Y-%m-%d\", strict=False"
 
 [[columns]]
 name = "calc_source_type"
-operators = ["count_unique"] # Generate new column for each value alphabetically sorted
+operators = [
+    "count_unique",
+] # Generate new column for each value alphabetically sorted
 
 [[columns]]
 name = "geo_loc_name_state_province_territory"
 operators = ["count_unique"]
 categories = [ # optional if not provided auto generated
-"Alberta",
-"British Columbia",
-"Manitoba",
-"New Brunswick",
-"Newfoundland and Labrador",
-"Northwest Territories",
-"Not Provided",
-"Nova Scotia",
-"Nunavut",
-"Ontario",
-"Prince Edward Island",
-"Quebec",
-"Saskatchewan",
-"Yukon"
+    "Alberta",
+    "British Columbia",
+    "Manitoba",
+    "New Brunswick",
+    "Newfoundland and Labrador",
+    "Northwest Territories",
+    "Not Provided",
+    "Nova Scotia",
+    "Nunavut",
+    "Ontario",
+    "Prince Edward Island",
+    "Quebec",
+    "Saskatchewan",
+    "Yukon",
 ]

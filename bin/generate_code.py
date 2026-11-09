@@ -13,11 +13,13 @@ from pathlib import Path
 from beave import declarations as dl
 import polars as pl
 
+
 class ColumnKeys(StrEnum):
     OPERATORS = "operators"
     CAST = "cast"
     CATEGORIES = "categories"
     RENAME = "rename"
+
 
 class Operations(StrEnum):
     MIN = "min"
@@ -26,9 +28,11 @@ class Operations(StrEnum):
     COUNT_UNIQUE = "count_unique"
     COUNT = "count"
 
+
 class BranchType(StrEnum):
     PATRISTIC = "patristic"
     COPHENETIC = "cophenetic"
+
 
 class LinkageMetric(StrEnum):
     """Linkage options that can be passed to scipy."""
@@ -37,11 +41,12 @@ class LinkageMetric(StrEnum):
     AVERAGE = "average"
     COMPLETE = "complete"
 
+
 def beave_builder(beave_config: dict | None) -> dict:
-    #TODO need to add error correction
+    # TODO need to add error correction
     defaults = {
-        "delimiter": "\"\\t\"",
-        "output_directory": "p.Path(\"blah\")",  # will not be made
+        "delimiter": '"\\t"',
+        "output_directory": 'p.Path("blah")',  # will not be made
         "input_file": "args.mlst",
         "matrix_only": False,
     }
@@ -49,9 +54,9 @@ def beave_builder(beave_config: dict | None) -> dict:
         "normalize_distance": False,
         "count_missing": False,
         "columns_path": None,
-        "filter_threshold":0.95,
-        "cores":4,
-        "thresholds":[1.0],
+        "filter_threshold": 0.95,
+        "cores": 4,
+        "thresholds": [1.0],
         "branch_type": "dl.BranchType.PATRISTIC",
         "linkage_method": "dl.LinkageMetric.SINGLE",
         "matrix": False,
@@ -66,7 +71,7 @@ def beave_builder(beave_config: dict | None) -> dict:
                     case BranchType.PATRISTIC:
                         changeable_args[key] = "dl.BranchType.PATRISTIC"
                     case BranchType.COPHENETIC:
-                            changeable_args[key] = "dl.BranchType.COPHENETIC"
+                        changeable_args[key] = "dl.BranchType.COPHENETIC"
                     case _:
                         raise ValueError(f"Unrecognized branch type: {value}")
             case "linkage_method":
@@ -74,18 +79,19 @@ def beave_builder(beave_config: dict | None) -> dict:
                     case LinkageMetric.SINGLE:
                         changeable_args[key] = "dl.LinkageMetric.SINGLE"
                     case LinkageMetric.AVERAGE:
-                            changeable_args[key] = "dl.LinkageMetric.AVERAGE"
+                        changeable_args[key] = "dl.LinkageMetric.AVERAGE"
                     case LinkageMetric.COMPLETE:
-                            changeable_args[key] = "dl.LinkageMetric.COMPLETE"
+                        changeable_args[key] = "dl.LinkageMetric.COMPLETE"
                     case _:
                         raise ValueError(f"Unrecognized linkage metric: {value}")
-            case "columns_path": # TODO need to support this argument
-                changeable_args[key] = f"p.Path(\"{value}\")"
+            case "columns_path":  # TODO need to support this argument
+                changeable_args[key] = f'p.Path("{value}")'
             case _:
                 changeable_args[key] = value
 
     defaults.update(changeable_args)
     return defaults
+
 
 def generate_beave_args(beave_data: dict | None, indent_str: str) -> str:
     beave_args = beave_builder(beave_data)
@@ -94,66 +100,91 @@ def generate_beave_args(beave_data: dict | None, indent_str: str) -> str:
         beave_parameters.append(f"{k} = {v}")
     return ",\n".join(beave_parameters)
 
-def generate_alias(name: str, suffix: str = "", prefix: str = "", alias: None | str = None) -> str:
-    out_str = f"\"{prefix}{name}{suffix}\""
+
+def generate_alias(
+    name: str, suffix: str = "", prefix: str = "", alias: None | str = None
+) -> str:
+    out_str = f'"{prefix}{name}{suffix}"'
     if alias:
         out_str = alias
     return out_str
+
 
 def create_count_unique_fields(categories: list[str], indent: str):
     out_fields = []
     for val in categories:
         if val:
             suffix = f"_{val}"
-            out_fields.append(f"{indent}pl.col(\"{key}\").filter(pl.col(\"{key}\") == \"{val}\").count().alias({generate_alias(key, suffix, "count_")})")
+            out_fields.append(
+                f'{indent}pl.col("{key}").filter(pl.col("{key}") == "{val}").count().alias({generate_alias(key, suffix, "count_")})'
+            )
     return out_fields
 
-def generate_summary_field(value: dict, key: str, metadata: pl.DataFrame, indent_level: int = 2):
+
+def generate_summary_field(
+    value: dict, key: str, metadata: pl.DataFrame, indent_level: int = 2
+):
     out_str = ""
     indent = "\t" * indent_level
     match value:
         case {ColumnKeys.CAST: cast}:
             out_str = f"{indent}pl.lit(None).cast({cast}).alias({generate_alias(key)})"
         case {ColumnKeys.OPERATORS: [Operations.MIN, Operations.MAX]}:
-            out_str = (f"{indent}pl.col(\"{key}\").min().alias({generate_alias(key, "_min_value")}),\n"
-                f"{indent}pl.col(\"{key}\").max().alias({generate_alias(key, "_max_value")})")
-        case {ColumnKeys.OPERATORS: [Operations.COUNT_UNIQUE], ColumnKeys.CATEGORIES: categories}:
+            out_str = (
+                f'{indent}pl.col("{key}").min().alias({generate_alias(key, "_min_value")}),\n'
+                f'{indent}pl.col("{key}").max().alias({generate_alias(key, "_max_value")})'
+            )
+        case {
+            ColumnKeys.OPERATORS: [Operations.COUNT_UNIQUE],
+            ColumnKeys.CATEGORIES: categories,
+        }:
             out_fields = create_count_unique_fields(categories, indent)
-            out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")}),\n"
+            out_str = f'{indent}pl.col("{key}").unique().str.join(",").alias({generate_alias(key, "_values")}),\n'
             out_str += ",\n".join(out_fields)
         case {ColumnKeys.OPERATORS: [Operations.COUNT_UNIQUE]}:
             unique_vals = df.select(pl.col(key).unique().sort()).to_series().to_list()
             out_fields = create_count_unique_fields(unique_vals, indent)
-            out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")}),\n"
+            out_str = f'{indent}pl.col("{key}").unique().str.join(",").alias({generate_alias(key, "_values")}),\n'
             out_str += ",\n".join(out_fields)
         case {ColumnKeys.OPERATORS: [Operations.UNIQUE]}:
-            out_str = f"{indent}pl.col(\"{key}\").unique().str.join(\",\").alias({generate_alias(key, "_values")})"
+            out_str = f'{indent}pl.col("{key}").unique().str.join(",").alias({generate_alias(key, "_values")})'
         case {ColumnKeys.OPERATORS: [Operations.COUNT]}:
             new_name = generate_alias(key, "", "count_", value.get(ColumnKeys.RENAME))
-            out_str = f"{indent}pl.col(\"{key}\").count().alias({new_name})"
+            out_str = f'{indent}pl.col("{key}").count().alias("{new_name}")'
     return out_str
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser("Generate polars metadata queries.")
-    parser.add_argument("config", type=Path, help="TOML configuration to use as template.")
-    parser.add_argument("output", type=Path, help="The output path to write the script too.")
-    parser.add_argument("id_field", type=str, help="Id field used to aggregate each outbreak code on.")
-    parser.add_argument("metadata", type=Path, nargs="+", help="Metdata values, used for generating dynamic column names.")
+    parser.add_argument(
+        "config", type=Path, help="TOML configuration to use as template."
+    )
+    parser.add_argument(
+        "output", type=Path, help="The output path to write the script too."
+    )
+    parser.add_argument(
+        "id_field", type=str, help="Id field used to aggregate each outbreak code on."
+    )
+    parser.add_argument(
+        "metadata",
+        type=Path,
+        nargs="+",
+        help="Metdata values, used for generating dynamic column names.",
+    )
 
     args = parser.parse_args()
 
     df = pl.scan_csv(
-           args.metadata,
-           separator=",",
-           has_header=True,
-           raise_if_empty=True,
-           infer_schema=False,
-       ).collect()
+        args.metadata,
+        separator=",",
+        has_header=True,
+        raise_if_empty=True,
+        infer_schema=False,
+    ).collect()
 
     data = None
     with open(args.config, "rb") as t:
-        data  = tomllib.load(t)
+        data = tomllib.load(t)
 
     initial_transformations = []
     summary_fields = []
@@ -165,7 +196,9 @@ if __name__ == "__main__":
     for value in data["columns"]:
         key = value["name"]
         if trans := value.get("transformation"):
-            initial_transformations.append(f"{indent}pl.col(\"{key}\").str.strptime({trans})")
+            initial_transformations.append(
+                f'{indent}pl.col("{key}").str.strptime({trans})'
+            )
         summary_fields.append(generate_summary_field(value, key, df, indent_level))
 
     transform = ",\n".join(initial_transformations)
