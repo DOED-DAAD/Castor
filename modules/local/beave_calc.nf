@@ -1,18 +1,25 @@
 
+// TODO need to set environment variable for polars threads
 
 process BEAVE_CALC {
-    label 'process_medium'
+    label 'process_high'
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')
 
     input:
-    tuple path(calc_profiles), val(cluster_name)
+    tuple path(calc_profiles), path(metadata)
+    path(generated_code)
 
     output:
-    tuple path("${cluster_name}.summary.tsv"), val(cluster_name), emit: numeric_summary
+    path("cluster.${task.index}.summary.tsv"), emit: numeric_summary
 
+    // Need to get outbreak code column into the beave data
     script:
+    // Partition column not specified as it lives in the TOML file
+    // TODO add cores argument to script
     """
-    beave_calc.py $calc_profiles $cluster_name -o ${cluster_name}.summary.tsv
+    export PYTHONFAULTHANDLER=1
+    export POLARS_MAX_THREADS=${task.cpus}
+    python3 $generated_code $metadata $calc_profiles -o cluster.${task.index}.summary.tsv
     """
 
 }
