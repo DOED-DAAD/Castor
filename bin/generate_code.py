@@ -103,7 +103,13 @@ def generate_write_npz_filter(date_offset: int, date_column: str, group_by_field
             pl.col(\"{date_column}\") >= pl.col(\"{date_column}\").dt.offset_by(\"-{date_offset}d\")).is_empty()
             if not write_results_out:
                 outfile = f\"{{hash(code[0])!s}}.npz\" # get a unique name for the output file
-                np.savez(outfile, np.array(code[0]), distances, profile_names) # code for saving an npz file of date for clusters
+                np.savez(outfile,
+                linkage=cluster_args.linkage_method,
+                branch_type=cluster_args.branch_type,
+                thresholds=cluster_args.thresholds,
+                cluster=np.array(code[0]),
+                distances=distances,
+                profiles=profile_names) # code for saving an npz file of date for clusters
 """
     return date_check_string
 
