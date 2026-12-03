@@ -6,6 +6,7 @@ Code generate of polars queries for generating final summary data.
 
 import argparse
 from dataclasses import dataclass
+import datetime as dt
 from enum import StrEnum
 import tomllib
 from pathlib import Path
@@ -41,6 +42,9 @@ class LinkageMetric(StrEnum):
     AVERAGE = "average"
     COMPLETE = "complete"
 
+
+OUTBREAK_DF_VARIABLE = "outbreak"
+PROFILES_VARIABLE = "profiles"
 
 def beave_builder(beave_config: dict | None) -> dict:
     # TODO need to add error correction
@@ -91,6 +95,17 @@ def beave_builder(beave_config: dict | None) -> dict:
 
     defaults.update(changeable_args)
     return defaults
+
+def generate_write_npz_filter(date_offset: int, date_column: str, group_by_field: str):
+    """Generates the date filtering code for when wgMLST clustering is enabled."""
+    date_check_string = f"""
+            write_results_out = df.filter(pl.col(\"{group_by_field}\") == code[0],
+            pl.col(\"{date_column}\") >= pl.col(\"{date_column}\").dt.offset_by(\"-{date_offset}d\")).is_empty()
+            if not write_results_out:
+                outfile = f\"{{hash(code[0])!s}}.npz\" # get a unique name for the output file
+                np.savez(outfile, np.array(code[0]), distances, profile_names) # code for saving an npz file of date for clusters
+"""
+    return date_check_string
 
 
 def generate_beave_args(beave_data: dict | None, indent_str: str) -> str:
@@ -171,6 +186,16 @@ if __name__ == "__main__":
         nargs="+",
         help="Metdata values, used for generating dynamic column names.",
     )
+    parser.add_argument("-d", "--date-offset",
+        type=int,
+        help="If the newest sample in the cluster is newer than the date offset, write npz files for the samples and distances in the cluster.",
+        required=False
+    )
+    parser.add_argument("--date-column",
+        type=str,
+        help="Then name of the date column to be used for subsetting results.",
+        required=False
+    )
 
     args = parser.parse_args()
 
@@ -185,6 +210,14 @@ if __name__ == "__main__":
     data = None
     with open(args.config, "rb") as t:
         data = tomllib.load(t)
+
+    match args.date_offset, args.date_column:
+        case None, None:
+            date_code = ""
+        case (None, _) | (_, None):
+            parser.error("If --date-offset is specified, --date-column must be as well.")
+        case _:
+            date_code = generate_write_npz_filter(args.date_offset, args.date_column, data["group_by_field"])
 
     initial_transformations = []
     summary_fields = []
@@ -220,11 +253,14 @@ from beave import transform_data as td
 from beave import cluster as cl
 from beave import declarations as dl
 
-
-def get_metadata_summary(data: pl.DataFrame, data_add: pl.DataFrame):
+def transform_data(data: pl.DataFrame):
     data = data.with_columns(
 {transform}
     )
+    return data
+
+
+def get_metadata_summary(data: pl.DataFrame, data_add: pl.DataFrame):
     result = data.group_by(\"{data["group_by_field"]}\").agg(
 {summarize_fields}
     )
@@ -245,6 +281,8 @@ if __name__ == "__main__":
         raise_if_empty=True,
         infer_schema=False,
     )
+
+    df = transform_data(df)
 
     category = pl.Categories(physical=pl.UInt32, name="loci")
     lazy_alleles = pl.read_csv(
@@ -275,12 +313,13 @@ if __name__ == "__main__":
     dist_values = []
     for code in outbreak_codes.iter_rows():
         print(f"Processing: {{code[0]}}", flush=True)
-        outbreak = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
-        if outbreak.height <= 1:
+        {OUTBREAK_DF_VARIABLE} = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
+        if {OUTBREAK_DF_VARIABLE}.height <= 1:
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
             continue
         try:
-            distances, profile_names = cl.compute_dists(outbreak, cluster_args=cluster_args)
+            distances, profile_names = cl.compute_dists({OUTBREAK_DF_VARIABLE}, cluster_args=cluster_args)
+            {date_code if date_code else ""}
         except td.AllColumnsFilteredError:
             print(f"All rows filtered for: {{code[0]}}", flush=True)
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))

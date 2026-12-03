@@ -155,6 +155,7 @@ workflow CASTOR {
     generated_code = CODE_GEN(metadata_partitions.map{ it -> it[0]}.collect(), file(params.cluster_summary_config)).generated_code
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
     out_data = BEAVE_CALC(merged_outbreaks.combined_profiles, generated_code)
+    out_data.wgmlst.view()
     data_to_merge = out_data.numeric_summary.collect()
     MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config))
 

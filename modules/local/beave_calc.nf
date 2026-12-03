@@ -11,6 +11,7 @@ process BEAVE_CALC {
 
     output:
     path("cluster.${task.index}.summary.tsv"), emit: numeric_summary
+    path("*.npz"), emit: wgmlst, optional: true
 
     // Need to get outbreak code column into the beave data
     script:
