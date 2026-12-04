@@ -23,6 +23,7 @@ include { ARBOR_VIEW      } from '../modules/local/arborview/main'
 include { ZIP_OUTPUT      } from '../modules/local/zippy/main'
 include { CODE_GEN } from '../modules/local/code_gen.nf'
 include { BEAVE_CALC } from '../modules/local/beave_calc.nf'
+include { BEAVE_CLUSTER } from '../modules/local/beave_cluster.nf'
 include { MERGE_SUMMARIES } from '../modules/local/merge_summaries.nf'
 
 /*
@@ -158,8 +159,9 @@ workflow CASTOR {
     out_data.wgmlst.view()
     data_to_merge = out_data.numeric_summary.collect()
     MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config))
-
-
+    if(params.perform_denovo_clustering){
+        BEAVE_CLUSTER(out_data.wgmlst, params.make_tree)
+    }
 
     //    ZIP_OUTPUT(ARBOR_VIEW.out.html.collect(),
     //        renamed_arborator_files,

@@ -102,7 +102,7 @@ def generate_write_npz_filter(date_offset: int, date_column: str, group_by_field
             write_results_out = df.filter(pl.col(\"{group_by_field}\") == code[0],
             pl.col(\"{date_column}\") >= pl.col(\"{date_column}\").dt.offset_by(\"-{date_offset}d\")).is_empty()
             if not write_results_out:
-                outfile = f\"{{hash(code[0])!s}}.npz\" # get a unique name for the output file
+                outfile = f\"{{abs(hash(code[0]))!s}}.{{idx}}.npz\" # get a unique name for the output file
                 np.savez(outfile,
                 linkage=cluster_args.linkage_method,
                 branch_type=cluster_args.branch_type,
@@ -317,8 +317,10 @@ if __name__ == "__main__":
     )
 
     dist_values = []
+    idx = 0
     for code in outbreak_codes.iter_rows():
         print(f"Processing: {{code[0]}}", flush=True)
+        idx += 1
         {OUTBREAK_DF_VARIABLE} = profiles.filter(pl.col("{args.id_field}").is_in(code[1]))
         if {OUTBREAK_DF_VARIABLE}.height <= 1:
             dist_values.append((code[0], np.nan, np.nan, np.nan, np.nan))
