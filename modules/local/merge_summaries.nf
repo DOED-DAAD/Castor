@@ -7,17 +7,18 @@ process MERGE_SUMMARIES {
     input:
     path cluster_summaries
     path toml
+    val output_prefix
 
     output:
-    path("merged_summary.tsv"), emit: merged_summary
-    path("merged_summary.xlsx"), emit: merged_summary_xlsx
+    path("${output_prefix}.tsv"), emit: merged_summary
+    path("${output_prefix}.xlsx"), emit: merged_summary_xlsx
 
     // Need to get outbreak code column into the beave data
     script:
     // TODO add npz output of array
     """
     export POLARS_MAX_THREADS=${task.cpus}
-    merge_files.py ${cluster_summaries.join(' ')} --toml $toml
+    merge_files.py ${cluster_summaries.join(' ')} --toml $toml --output-prefix $output_prefix
     """
 
 }

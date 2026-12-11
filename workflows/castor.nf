@@ -24,6 +24,7 @@ include { ZIP_OUTPUT      } from '../modules/local/zippy/main'
 include { CODE_GEN } from '../modules/local/code_gen.nf'
 include { BEAVE_CALC } from '../modules/local/beave_calc.nf'
 include { MERGE_SUMMARIES } from '../modules/local/merge_summaries.nf'
+include { MERGE_SUMMARIES as MERGE_METADATA } from '../modules/local/merge_summaries.nf'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -156,7 +157,10 @@ workflow CASTOR {
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
     out_data = BEAVE_CALC(merged_outbreaks.combined_profiles, generated_code)
     data_to_merge = out_data.numeric_summary.collect()
-    MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config))
+    output_prefix = channel.value("merge_summaries")
+    MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config), output_prefix)
+    metadata_output_prefix = channel.value("metadata_summaries")
+    MERGE_METADATA(metadata_partitions.map{it -> it[0]}.collect(), file(params.cluster_summary_config), metadata_output_prefix)
 
 
 
