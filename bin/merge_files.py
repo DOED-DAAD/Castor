@@ -18,9 +18,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser("Merge final summary files generated.")
     parser.add_argument("files", nargs="+", type=p.Path, help="Each file to be merged.")
     parser.add_argument("--output-prefix", type=str, help="File output prefix.")
+    parser.add_argument("--delimiter", type=str, help="File delimiter to be merged.", default='\t')
     parser.add_argument("--toml", type=p.Path, help="TOML configuration file used in summary generation.")
     args = parser.parse_args()
 
-    df = pl.scan_csv(args.files, separator="\t", has_header=True, infer_schema=False).collect()
+    df = pl.scan_csv(args.files, separator=args.delimiter, has_header=True, infer_schema=False).collect()
     df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
     df.write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Sheet1")

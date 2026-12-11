@@ -158,9 +158,11 @@ workflow CASTOR {
     out_data = BEAVE_CALC(merged_outbreaks.combined_profiles, generated_code)
     data_to_merge = out_data.numeric_summary.collect()
     output_prefix = channel.value("merge_summaries")
-    MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config), output_prefix)
+    delimiter = channel.value([])
+    MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config), output_prefix, delimiter)
     metadata_output_prefix = channel.value("metadata_summaries")
-    MERGE_METADATA(metadata_partitions.map{it -> it[0]}.collect(), file(params.cluster_summary_config), metadata_output_prefix)
+    metadata_delimiter = channel.value(",")
+    MERGE_METADATA(metadata_partitions.map{it -> it[0]}.collect(), file(params.cluster_summary_config), metadata_output_prefix, metadata_delimiter)
 
 
 
