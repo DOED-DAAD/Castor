@@ -16,7 +16,7 @@ process WRITE_METADATA {
     def separator = ','
     task.workDir.resolve("results.${task.index}.csv").withWriter { writer ->
         // Header:
-        writer.writeLine(metadata_headers.join(","))
+        writer.writeLine(metadata_headers.join(separator))
 
         metadata_rows.each{ k, partition ->
                 partition.each{

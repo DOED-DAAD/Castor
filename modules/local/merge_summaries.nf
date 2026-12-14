@@ -7,6 +7,8 @@ process MERGE_SUMMARIES {
     input:
     path cluster_summaries
     path toml
+    val output_prefix
+    val delimiter
 
     output:
     path("merged_summary.tsv"), emit: merged_summary
@@ -15,10 +17,13 @@ process MERGE_SUMMARIES {
 
     // Need to get outbreak code column into the beave data
     script:
-    // TODO add npz output of array
+    def delimiter_use = "--delimiter $delimiter"
+    if(!delimiter){
+       delimiter_use = ""
+    }
     """
     export POLARS_MAX_THREADS=${task.cpus}
-    merge_files.py ${cluster_summaries.join(' ')} --toml $toml
+    merge_files.py ${cluster_summaries.join(' ')} --toml $toml --output-prefix $output_prefix $delimiter_use
     """
 
 }
