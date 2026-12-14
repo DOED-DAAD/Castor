@@ -1,6 +1,6 @@
 
 
-process MERGE_SUMMARIES {
+process MERGE_METADATA {
     label 'process_medium'
     container  workflow.containerEngine == 'singularity' || workflow.containerEngine == 'apptainer' ?  params.beave.get('singularity')  :  params.beave.get('docker')
 
