@@ -163,9 +163,10 @@ workflow CASTOR {
     delimiter = channel.value([])
     MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config), output_prefix, delimiter)
     if(params.perform_denovo_clustering){
+        // TODO: need to sort isolates before clustering so that the same linkage is generated each time
         BEAVE_CLUSTER(out_data.wgmlst, params.make_tree)
     }
-    
+
     metadata_output_prefix = channel.value("metadata_summaries")
     metadata_delimiter = channel.value(",")
     MERGE_METADATA(metadata_partitions.map{it -> it[0]}.collect(), file(params.cluster_summary_config), metadata_output_prefix, metadata_delimiter)
