@@ -33,6 +33,7 @@ if __name__ == "__main__":
         rename_map = {}
         sort_columns = []
         sort_descending = []
+        filters = []
         for value in metadata_columns:
             name = value["name"]
             if rename := value.get("rename"):
@@ -45,14 +46,14 @@ if __name__ == "__main__":
                 else:
                     sort_descending.append(False)
 
+            if filter := value.get(filter):
+                # filter in place as this operation can occure at any point
+                df = df.filter(pl.col(name) == filter)
+
         if sort_columns:
             df = df.sort(sort_columns, descending=sort_descending, nulls_last=True)
         if rename_map:
             df = df.rename(rename_map)
 
     df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
-    df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
-    df.filter(pl.first().is_not_null()).write_csv(f"{args.output_prefix}.post-date.tsv", separator="\t")
-    df.filter(pl.first().is_null()).write_csv(f"{args.output_prefix}.no-post-date.tsv", separator="\t")
-    df.filter(pl.first().is_not_null()).write_excel(workbook=f"{args.output_prefix}.post-date.xlsx", worksheet="Metadata")
-    df.filter(pl.first().is_null()).write_excel(workbook=f"{args.output_prefix}.no-post-date.xlsx", worksheet="Metadata")
+    df.write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Metadata")

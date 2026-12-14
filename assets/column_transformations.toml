@@ -39,7 +39,7 @@ metadata_columns = [
        {name = "host_gender"},
        {name = "calc_host_age"},
        {name = "national_outbreak_code"},
-       {name = "national_outbreak_status"},
+       {name = "national_outbreak_status", filter = "open"},
        {name = "eventid", rename = "EventID"},
        {name = "related_specimen_primary_id"},
        {name = "related_specimen_relationship_type"},
