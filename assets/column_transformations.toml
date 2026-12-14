@@ -48,7 +48,7 @@ metadata_columns = [
        {name = "comments"},
        {name = "fastmatch_result"},
        {name = "genomic_address_name"},
-       {name = "name", rename = "sample_puid"},
+       {name = "sample", rename = "sample_puid"},
 ]
 
 [beave]
