@@ -11,8 +11,9 @@ process MERGE_SUMMARIES {
     val delimiter
 
     output:
-    path("${output_prefix}.tsv"), emit: merged_summary
-    path("${output_prefix}.xlsx"), emit: merged_summary_xlsx
+    path("merged_summary.tsv"), emit: merged_summary
+    path("merged_summary.xlsx"), emit: merged_summary_xlsx
+    path("*.npz"), emit: wgmlst, optional: true
 
     // Need to get outbreak code column into the beave data
     script:

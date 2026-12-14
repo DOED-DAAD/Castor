@@ -24,6 +24,7 @@ operators = ["unique"]
 [[columns]]
 name = "date"
 operators = ["min", "max"]
+transformation = "pl.Datetime, format=\"%Y/%m/%d\", strict=False"
 
 [[columns]]
 name = "source"

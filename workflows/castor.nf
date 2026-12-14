@@ -23,6 +23,7 @@ include { ARBOR_VIEW      } from '../modules/local/arborview/main'
 include { ZIP_OUTPUT      } from '../modules/local/zippy/main'
 include { CODE_GEN } from '../modules/local/code_gen.nf'
 include { BEAVE_CALC } from '../modules/local/beave_calc.nf'
+include { BEAVE_CLUSTER } from '../modules/local/beave_cluster.nf'
 include { MERGE_SUMMARIES } from '../modules/local/merge_summaries.nf'
 include { MERGE_METADATA } from '../modules/local/merge_metadata.nf'
 
@@ -156,10 +157,15 @@ workflow CASTOR {
     generated_code = CODE_GEN(metadata_partitions.map{ it -> it[0]}.collect(), file(params.cluster_summary_config)).generated_code
     merged_outbreaks = LOCIDEX_MERGE(metadata_partitions) // TODO: need to add profile_ref flag
     out_data = BEAVE_CALC(merged_outbreaks.combined_profiles, generated_code)
+
     data_to_merge = out_data.numeric_summary.collect()
     output_prefix = channel.value("merge_summaries")
     delimiter = channel.value([])
     MERGE_SUMMARIES(data_to_merge, file(params.cluster_summary_config), output_prefix, delimiter)
+    if(params.perform_denovo_clustering){
+        BEAVE_CLUSTER(out_data.wgmlst, params.make_tree)
+    }
+    
     metadata_output_prefix = channel.value("metadata_summaries")
     metadata_delimiter = channel.value(",")
     MERGE_METADATA(metadata_partitions.map{it -> it[0]}.collect(), file(params.cluster_summary_config), metadata_output_prefix, metadata_delimiter)

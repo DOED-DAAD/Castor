@@ -10,6 +10,7 @@ process CODE_GEN {
 
     output:
     path(output_file), emit: generated_code
+    path("*.npz"), emit: wgmlst, optional: true
 
     // Need to get outbreak code column into the beave data
     script:
