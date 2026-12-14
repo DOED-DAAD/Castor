@@ -11,8 +11,8 @@ process MERGE_METADATA {
     val delimiter
 
     output:
-    path("${output_prefix}.tsv"), emit: merged_summary
-    path("${output_prefix}.xlsx"), emit: merged_summary_xlsx
+    path("*.tsv"), emit: merged_summary
+    path("*.xlsx"), emit: merged_summary_xlsx
 
     // Need to get outbreak code column into the beave data
     script:

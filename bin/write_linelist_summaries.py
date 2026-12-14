@@ -5,8 +5,7 @@ Write linelist summaries similar to what arboarborator nf did previously.
 """
 
 import argparse
-import ast
-from curses import meta
+from operator import index
 import tomllib
 import pathlib as p
 
@@ -29,7 +28,6 @@ if __name__ == "__main__":
         data = tomllib.load(t)
 
     if metadata_columns := data.get("metadata_columns"):
-        df.write_csv(f"{args.output_prefix}_test.tsv", separator="\t")
         columns_keep = [i["name"] for i in metadata_columns]
         df = df.select(columns_keep)
         rename_map = {}
@@ -52,5 +50,7 @@ if __name__ == "__main__":
         if rename_map:
             df = df.rename(rename_map)
 
-    df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
-    df.write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Metadata")
+    df.filter(pl.first().is_not_null()).write_csv(f"{args.output_prefix}.tsv", separator="\t")
+    df.filter(pl.first().is_null()).write_csv(f"{args.output_prefix}.no-post-date.tsv", separator="\t")
+    df.filter(pl.first().is_not_null()).write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Metadata")
+    df.filter(pl.first().is_null()).write_excel(workbook=f"{args.output_prefix}.no-post-date.xlsx", worksheet="Metadata")

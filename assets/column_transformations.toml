@@ -1,9 +1,7 @@
 
 
-group_by_field = "national_outbreak_code"
-
 metadata_columns = [
-       {name = "cnphi_post_date", sort = true, sort_descending = true, transformation = "pl.Datetime, format=\"%Y-%m-%d\", strict=False"},
+       {name = "cnphi_post_date", sort = true, sort_descending = true},
        {name = "sample_name"},
        {name = "alternative_isolate_id"},
        {name = "sample_collected_by"},
@@ -50,6 +48,8 @@ metadata_columns = [
        {name = "genomic_address_name"},
        {name = "sample", rename = "sample_puid"},
 ]
+
+group_by_field = "national_outbreak_code"
 
 [beave]
 branch_type = "patristic"
