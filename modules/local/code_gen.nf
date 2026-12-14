@@ -14,9 +14,14 @@ process CODE_GEN {
     // Need to get outbreak code column into the beave data
     script:
     output_file = "generated_code.py"
+    date_info = ""
+    if (params.perform_denovo_clustering){
+        date_info = " --date-column ${params.date_column} --date-offset ${params.days_samples_added_in} "
+    }
+
     """
     export POLARS_MAX_THREADS=${task.cpus}
-    generate_code.py $input_config $output_file $params.id_column2 ${metadata.join(" ")}
+    generate_code.py $date_info $input_config $output_file $params.id_column2 ${metadata.join(" ")}
     """
 
 }

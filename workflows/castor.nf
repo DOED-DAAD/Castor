@@ -24,7 +24,7 @@ include { ZIP_OUTPUT      } from '../modules/local/zippy/main'
 include { CODE_GEN } from '../modules/local/code_gen.nf'
 include { BEAVE_CALC } from '../modules/local/beave_calc.nf'
 include { MERGE_SUMMARIES } from '../modules/local/merge_summaries.nf'
-include { MERGE_SUMMARIES as MERGE_METADATA } from '../modules/local/merge_summaries.nf'
+include { MERGE_METADATA } from '../modules/local/merge_metadata.nf'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
