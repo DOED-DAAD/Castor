@@ -50,7 +50,9 @@ if __name__ == "__main__":
         if rename_map:
             df = df.rename(rename_map)
 
-    df.filter(pl.first().is_not_null()).write_csv(f"{args.output_prefix}.tsv", separator="\t")
+    df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
+    df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
+    df.filter(pl.first().is_not_null()).write_csv(f"{args.output_prefix}.post-date.tsv", separator="\t")
     df.filter(pl.first().is_null()).write_csv(f"{args.output_prefix}.no-post-date.tsv", separator="\t")
-    df.filter(pl.first().is_not_null()).write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Metadata")
+    df.filter(pl.first().is_not_null()).write_excel(workbook=f"{args.output_prefix}.post-date.xlsx", worksheet="Metadata")
     df.filter(pl.first().is_null()).write_excel(workbook=f"{args.output_prefix}.no-post-date.xlsx", worksheet="Metadata")
