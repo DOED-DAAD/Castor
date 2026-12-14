@@ -27,11 +27,11 @@ if __name__ == "__main__":
     df = pl.scan_csv(args.files, separator=args.delimiter, has_header=True, infer_schema=False).collect()
     with open(args.toml, "rb") as t:
         data = tomllib.load(t)
-    print(data.keys())
-    print(df.head)
+
     if metadata_columns := data.get("metadata_columns"):
+        df.write_csv(f"{args.output_prefix}_test.tsv", separator="\t")
         columns_keep = [i["name"] for i in metadata_columns]
-        df = df.select(pl.col(columns_keep))
+        df = df.select(columns_keep)
         rename_map = {}
         sort_columns = []
         sort_descending = []
@@ -47,8 +47,10 @@ if __name__ == "__main__":
                 else:
                     sort_descending.append(False)
 
-            if transform := value.get('transformation'):
-                df = df.with_columns(pl.col(name).cast(ast.literal_eval(transform)))
+        if sort_columns:
+            df = df.sort(sort_columns, descending=sort_descending, nulls_last=True)
+        if rename_map:
+            df = df.rename(rename_map)
 
     df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
     df.write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Metadata")
