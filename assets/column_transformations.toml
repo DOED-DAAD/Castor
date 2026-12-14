@@ -3,7 +3,7 @@
 group_by_field = "national_outbreak_code"
 
 metadata_columns = [
-       {name = "cnphi_post_date"},
+       {name = "cnphi_post_date", sort = true, sort_descending = true, transformation = "pl.Datetime, format=\"%Y-%m-%d\", strict=False"},
        {name = "sample_name"},
        {name = "alternative_isolate_id"},
        {name = "sample_collected_by"},
