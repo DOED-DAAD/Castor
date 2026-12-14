@@ -30,4 +30,5 @@ if __name__ == "__main__":
     print(df.head)
     columns_keep = [i["name"] for i in metadata_columns]
     df = df.select(pl.col(columns_keep))
-    print(df)
+    df.write_csv(f"{args.output_prefix}.tsv", separator="\t")
+    df.write_excel(workbook=f"{args.output_prefix}.xlsx", worksheet="Metadata")
