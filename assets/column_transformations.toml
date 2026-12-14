@@ -4,7 +4,7 @@ metadata_columns = [
        {name = "cnphi_post_date", sort = true, sort_descending = true},
        {name = "sample_name"},
        {name = "alternative_isolate_id"},
-       {name = "sample_collected_by"},
+       # {name = "sample_collected_by"},
        {name = "geo_loc_name_state_province_territory"},
        {name = "predicted_identification_name"},
        {name = "predicted_primary_type_name"},
